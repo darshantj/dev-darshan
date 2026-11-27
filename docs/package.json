@@ -9,6 +9,8 @@
     "typecheck": "tsc"
   },
   "devDependencies": {
-    "vitepress": "^1.6.4"
+    "mermaid": "^12.4.0",
+    "vitepress": "^1.6.4",
+    "vitepress-plugin-mermaid": "^2.0.17"
   }
 }
