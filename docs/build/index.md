@@ -26,11 +26,11 @@ _Notice: features come last. Everything before Step 14 exists so that the first 
 
 ### Foundations
 
-1. **01 · Monorepo with pnpm**: one repo for every app and shared package.
-2. **02 · Shared TypeScript config**: strict settings in one file; `tsc` only checks types.
-3. **03 · Contracts with Zod**: shared schemas that validate data and give you types.
-4. **04 · ESLint and Prettier**: catch mistakes, stop arguing about formatting.
-5. **05 · Turborepo task graph**: run tasks in the right order and cache the results.
+1. **[01 · Monorepo with pnpm](./01-monorepo)**: one repo for every app and shared package.
+2. **[02 · Shared TypeScript config](./02-typescript)**: strict settings in one file; `tsc` only checks types.
+3. **[03 · Contracts with Zod](./03-contracts)**: shared schemas that validate data and give you types.
+4. **[04 · ESLint and Prettier](./04-lint-format)**: catch mistakes, stop arguing about formatting.
+5. **[05 · Turborepo task graph](./05-turborepo)**: run tasks in the right order and cache the results.
 
 ### Data
 
