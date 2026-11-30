@@ -1,0 +1,5 @@
+{
+  "python.defaultInterpreterPath": "${workspaceFolder}/packages/effort-estimator/.venv/bin/python",
+  "python.analysis.extraPaths": ["./packages/effort-estimator/src"],
+  "editor.formatOnSave": true
+}
