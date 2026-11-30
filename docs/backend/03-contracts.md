@@ -5,7 +5,7 @@
 ::: tip TL;DR
 
 - **You build:** `packages/contracts`, the first workspace package, holding Zod schemas for the API's requests.
-- **Remember:** one Zod [schema](/concepts/glossary#schema) gives you runtime validation _and_ the TypeScript type, so they can never disagree.
+- **Remember:** one Zod [schema](/backend/glossary#schema) gives you runtime validation _and_ the TypeScript type, so they can never disagree.
 - **You end up with:** `CreateGenerationRequest`, with defaults, limits and four unit tests.
 
 :::

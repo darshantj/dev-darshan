@@ -22,7 +22,7 @@
 
 Turborepo is a **build kitchen with a fridge full of leftovers**. It knows which dishes need which ingredients prepared first (the task graph), and if you order the exact same dish with the exact same ingredients again, it serves it from the fridge instead of cooking (the cache).
 
-Precisely: a [task graph](/concepts/glossary#task-graph) is built from `turbo.json` and the workspace dependencies. Each task gets a hash of its inputs: the package's files, its dependencies' hashes, the task config and selected environment variables. If the hash was seen before, Turborepo replays the saved logs and outputs.
+Precisely: a [task graph](/backend/glossary#task-graph) is built from `turbo.json` and the workspace dependencies. Each task gets a hash of its inputs: the package's files, its dependencies' hashes, the task config and selected environment variables. If the hash was seen before, Turborepo replays the saved logs and outputs.
 
 ## Key concepts
 

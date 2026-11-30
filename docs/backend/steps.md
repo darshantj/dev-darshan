@@ -1,4 +1,4 @@
-# The journey so far
+# The steps
 
 > Fourteen steps from an empty folder to an API with a database, tests, CI and its first real feature.
 
@@ -59,4 +59,4 @@ Steps become links here as their pages are published.
 
 ## Before you start
 
-Read [How to use these docs](/guide/how-to-use-these-docs) for the prerequisites. Then start at Step 01, or jump to whichever step you're curious about. Each page says what it builds on.
+Read [How to use these docs](./how-to-use-these-docs) for the prerequisites. Then start at Step 01, or jump to whichever step you're curious about. Each page says what it builds on.

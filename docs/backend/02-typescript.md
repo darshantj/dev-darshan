@@ -5,7 +5,7 @@
 ::: tip TL;DR
 
 - **You build:** `tsconfig.base.json` at the root, which every package extends in one line.
-- **Remember:** `tsc` is only a [type checker](/concepts/glossary#type-checker) here. It never writes JavaScript; other tools run your TypeScript directly.
+- **Remember:** `tsc` is only a [type checker](/backend/glossary#type-checker) here. It never writes JavaScript; other tools run your TypeScript directly.
 - **You end up with:** strict type checking that's identical in every package.
 
 :::

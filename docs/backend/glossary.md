@@ -1,6 +1,6 @@
 # Glossary
 
-> Every term the docs use, in one or two lines. Build pages link here the first time a term appears.
+> Every term this tutorial uses, in one or two lines. Build pages link here the first time a term appears.
 
 ::: info Work in progress
 This page fills up as the Build pages are written. Terms are grouped by where you first meet them.

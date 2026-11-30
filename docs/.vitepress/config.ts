@@ -6,19 +6,19 @@ const repo = 'https://github.com/darshantj/dev-darshan';
 
 export default withMermaid(
   defineConfig({
-    title: 'Full-Stack AI, End to End',
-    description: 'Building a production-style, AI-powered full-stack application from scratch.',
+    title: 'Learn AI with Darshan',
+    description:
+      'Step-by-step tutorials, each built in a real repo: a backend with an API gateway and a database, and a GPT from scratch.',
     lang: 'en-US',
     base: '/dev-darshan/',
-    cleanUrls: true, // /guide/local-setup instead of /guide/local-setup.html
+    cleanUrls: true, // /backend/roadmap instead of /backend/roadmap.html
     lastUpdated: true, // "Last updated" from git history on every page
 
     themeConfig: {
+      // One entry per tutorial. Each tutorial lives in its own folder with its own sidebar.
       nav: [
-        { text: 'Guide', link: '/guide/what-we-are-building' },
-        { text: 'Build it', link: '/build/' },
-        { text: 'GPT from scratch', link: '/gpt/' },
-        { text: 'Glossary', link: '/concepts/glossary' },
+        { text: 'Backend', link: '/backend/', activeMatch: '^/backend/' },
+        { text: 'GPT from scratch', link: '/gpt/', activeMatch: '^/gpt/' },
         { text: 'GitHub', link: repo },
       ],
       sidebar,

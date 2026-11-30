@@ -4,9 +4,9 @@
 
 ::: tip TL;DR
 
-- ✅ Steps 01–14 are done and documented: foundations, data, API, quality and the first feature.
+- ✅ Steps 01–14 are done: foundations, data, API, quality and the first feature.
 - 🔜 Next: sessions and the HTTP routes for signing in.
-- 🗺️ After that: Google sign-in, the gateway, Redis, the GPU worker and the web client.
+- 🗺️ After that: Google sign-in and the API gateway.
 
 :::
 
@@ -14,7 +14,7 @@
 
 | Status     | Meaning                                                                |
 | ---------- | ---------------------------------------------------------------------- |
-| ✅ Done    | The code is in the repo, and there's a Build page for it               |
+| ✅ Done    | The code is in the repo; Build pages are published in batches          |
 | 🔜 Next    | Being worked on now                                                    |
 | 🗺️ Planned | Decided in principle; no code yet, so no Build page and no step number |
 
@@ -44,14 +44,8 @@
 
 ## 🗺️ Planned
 
-- **Google sign-in** with OpenID Connect. (The original plan said GitHub; it changed to Google.)
-- **Gateway** in front of the API.
-- **Redis**, for queues and caching.
-- **GPU worker** that runs ComfyUI and Ollama on a local AMD GPU.
-- **Image storage** on Cloudflare R2.
-- **Web client** (`apps/web`), hosted on Firebase Hosting.
-- **Analytics** with PostHog.
-- **Going live** through Tailscale Funnel.
+- **Google sign-in** with OpenID Connect.
+- **API gateway** in front of the API: one entry point for every request.
 
 ::: info Plans change
 Anything under "Planned" can still move. Once something is built, it gets a step number and a Build page.
@@ -59,4 +53,4 @@ Anything under "Planned" can still move. Once something is built, it gets a step
 
 ---
 
-**Next:** [The journey so far](/build/)
+**Next:** [The steps](./steps)

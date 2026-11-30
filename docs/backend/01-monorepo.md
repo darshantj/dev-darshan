@@ -1,6 +1,6 @@
 # 01 · Monorepo with pnpm
 
-> An API, a web client, a worker and the code they share. Put them in separate repos and you'll spend your life syncing versions. Put them in one folder with no structure and you'll get chaos. A monorepo is the middle path.
+> An API, a gateway and the code they share. Put them in separate repos and you'll spend your life syncing versions. Put them in one folder with no structure and you'll get chaos. A monorepo is the middle path.
 
 ::: tip TL;DR
 
@@ -16,15 +16,15 @@
 
 ## The problem
 
-Darkroom will have an API, a web client and a GPU worker. All three need to agree on what "a generation request" looks like.
+This backend will have an API and a gateway in front of it. Both need to agree on what a request looks like, such as "create a user".
 
-With three separate repos, you'd publish a shared package, bump its version, then update three repos, every time you change one field. Forget one and production breaks in a way no test caught. Meanwhile, if one teammate runs Node 20 with npm and another runs Node 22 with pnpm, "works on my machine" becomes a daily event.
+With separate repos, you'd publish a shared package, bump its version, then update every repo that uses it, every time you change one field. Forget one and production breaks in a way no test caught. Meanwhile, if one teammate runs Node 20 with npm and another runs Node 22 with pnpm, "works on my machine" becomes a daily event.
 
 ## The mental model
 
 Think of a **monorepo** as a shared kitchen. Every cook (app) has their own station, but the pantry (shared packages) is right there. No ordering ingredients from another building and waiting for delivery.
 
-Precisely: a [monorepo](/concepts/glossary#monorepo) is one git repository containing several packages. A [workspace](/concepts/glossary#workspace) tool links those packages together locally, so `apps/api` can import `@dev-darshan/contracts` as if it came from npm, but it always gets the current code.
+Precisely: a [monorepo](/backend/glossary#monorepo) is one git repository containing several packages. A [workspace](/backend/glossary#workspace) tool links those packages together locally, so `apps/api` can import `@dev-darshan/contracts` as if it came from npm, but it always gets the current code.
 
 ## Key concepts
 

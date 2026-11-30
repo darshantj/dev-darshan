@@ -99,25 +99,8 @@ packages/effort-estimator/
 └── data/, checkpoints/   datasets and weights (git-ignored)
 ```
 
-Code samples on these pages are pulled straight from that folder when the site builds, so they always match the repo. Here's the package's `pyproject.toml`, included that way:
-
-<<< @/../packages/effort-estimator/pyproject.toml
-
-## What's on every module page
-
-| Section             | What it gives you                                        |
-| ------------------- | -------------------------------------------------------- |
-| **TL;DR**           | The module in three lines                                |
-| **Where we are**    | Where this module sits in the journey                    |
-| **The idea**        | One analogy first, then the precise version              |
-| **Key concepts**    | The terms you need, linked to the glossary               |
-| **Build it**        | The real code from the package, and why each line exists |
-| **Checkpoint**      | A few quick questions after each big idea                |
-| **Check it works**  | Commands to run, and one way to break it on purpose      |
-| **Common mistakes** | Errors I actually hit, with the fix                      |
-| **Test yourself**   | The five-question end-of-module quiz, answers hidden     |
-| **Commit**          | The commit message for this module                       |
+Pages show short examples from that folder, each with a link to the full file on GitHub.
 
 ---
 
-**Next:** Module 0 · Setup and Python for JavaScript developers (coming soon)
+**Next:** [Module 0 · Setup and Python for JavaScript developers](./00-setup)
