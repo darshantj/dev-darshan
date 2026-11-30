@@ -32,6 +32,10 @@ features:
   - icon: 🛡️
     title: Guarded commits, real CI
     details: Linting, formatting and Conventional Commits enforced before code reaches GitHub.
+  - icon: 🧠
+    title: A GPT from scratch
+    details: Build a small transformer in Python, then teach it to estimate how big a software task is.
+    link: /gpt/
   - icon: 🤖
     title: Build it yourself
     details: Every step ends with a prompt you can paste into your own AI assistant to rebuild it in your project.

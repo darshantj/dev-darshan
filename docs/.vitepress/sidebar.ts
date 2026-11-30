@@ -22,6 +22,10 @@ export const sidebar: DefaultTheme.Sidebar = [
     ],
   },
   {
+    text: 'GPT from scratch',
+    items: [{ text: 'Overview: what we build', link: '/gpt/' }],
+  },
+  {
     text: 'Concepts',
     items: [{ text: 'Glossary', link: '/concepts/glossary' }],
   },

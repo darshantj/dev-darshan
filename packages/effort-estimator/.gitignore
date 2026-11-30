@@ -1,0 +1,14 @@
+# Python's node_modules
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+
+# Notebooks
+.ipynb_checkpoints/
+
+# Datasets and trained weights are big and reproducible: never commit them
+data/
+checkpoints/
+*.pt

@@ -17,6 +17,7 @@ export default withMermaid(
       nav: [
         { text: 'Guide', link: '/guide/what-we-are-building' },
         { text: 'Build it', link: '/build/' },
+        { text: 'GPT from scratch', link: '/gpt/' },
         { text: 'Glossary', link: '/concepts/glossary' },
         { text: 'GitHub', link: repo },
       ],
@@ -32,5 +33,12 @@ export default withMermaid(
 
     // Mermaid follows the site's light/dark switch; no colours are hard-coded in diagrams.
     mermaid: {},
+
+    vite: {
+      // Mermaid imports CommonJS packages such as dayjs. Under pnpm they aren't pre-bundled
+      // automatically, so the dev server serves them raw and the browser fails with
+      // "does not provide an export named 'default'". Pre-bundling mermaid converts them.
+      optimizeDeps: { include: ['mermaid'] },
+    },
   }),
 );

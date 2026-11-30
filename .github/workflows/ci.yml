@@ -20,6 +20,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - uses: pnpm/action-setup@v4 # reads the pnpm version from "packageManager"
+      - uses: astral-sh/setup-uv@v6 # Python tooling for packages/effort-estimator
       - uses: actions/setup-node@v5
         with:
           node-version-file: .nvmrc

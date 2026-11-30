@@ -3,6 +3,5 @@ dist
 coverage
 .env
 .turbo
-.env
 docs/.vitepress/cache
 docs/.vitepress/dist

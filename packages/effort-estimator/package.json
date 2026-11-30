@@ -1,0 +1,9 @@
+{
+  "name": "@dev-darshan/effort-estimator",
+  "private": true,
+  "description": "Python package. These scripts let Turborepo run its checks with the rest of the monorepo.",
+  "scripts": {
+    "lint": "uv run ruff check . && uv run ruff format --check .",
+    "test": "uv run pytest"
+  }
+}
