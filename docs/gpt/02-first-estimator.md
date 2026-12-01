@@ -1,210 +1,159 @@
 # 02 · Your first estimator
 
-> Before building a GPT, build the simplest model that could possibly work, and measure it honestly. Word counts go in, a size comes out. Whatever it scores becomes the bar the GPT has to clear.
+> Before building a GPT, build the simplest model that could work, and measure it honestly. Its score becomes the bar the GPT has to clear.
+
+```text
+issue text → word counts → small neural network → 6 scores → "M (55%)"
+```
 
 ::: tip TL;DR
 
-- **You build:** a complete estimator: issue text → word counts → a small neural network → a size, trained, saved and loaded again.
-- **Remember:** a score means nothing without a baseline. Train on the loss, judge by macro-F1, and measure on validation, never on test.
-- **You end up with:** `checkpoints/bow-within.pt`, a scoreboard against two baselines, and `est.estimate("...")` answering with a size.
+- Bag of words turns any issue into 5,000 numbers; a small network turns those into a size.
+- Two baselines that never read the text set the bar. The one to beat: **project majority, macro-F1 0.261**.
+- Training keeps the epoch with the best validation score and saves it for reuse.
 
 :::
 
-## The problem
+## 2.1 · Text to numbers
 
-A neural network takes a fixed-size list of numbers, and an issue is a string of any length. Even once that's solved, "the model is 38% accurate" says nothing on its own. Is that good? What would guessing score? And while training, how do you know the model is learning the task and not just memorising the training issues?
+**Problem:** a network needs a fixed-size list of numbers, and issues have any length.
 
-## The idea
+**What we did:** counted how often each of the 5,000 most common train words appears in an issue (bag of words).
+
+**Why:** it's the simplest representation that works. It ignores word order, which is exactly what attention adds later, so we can measure what order is worth.
+
+**How:**
 
 ```text
-issue text → word counts → MLP → 6 logits → softmax → "M (55%)"
+vocabulary:  [<unk>, fix, add, test, slow, ...]
+"Fix slow test, fix it"  →  [1, 2, 0, 1, 1, ...]      ("it" isn't known → <unk>)
 ```
 
-**Bag of words** turns any issue into the same number of numbers: one count per vocabulary word. Word order is thrown away. That's a real loss, and it's exactly what attention wins back later. Starting without it means we can _measure_ what order is worth.
+**Result:** the top 5,000 words cover 92.5% of train text. The strongest size words are partly expected (`epic` and `implement` lean large, `rename` small), but mostly project names: much of the signal is _which team wrote it_.
 
-**Baselines first:** before training, score models that never read the text. The trained model is only interesting by how much it beats them.
+## 2.2 · Baselines and metrics
 
-**Training** is a loop: predict a batch, measure how wrong (the loss), work out which way each weight should move (the gradients), nudge every weight a little, and repeat.
+**Problem:** "38% accurate" means nothing without something to compare it with.
 
-## Key concepts
+**What we did:** scored two models that never read the text, using **macro-F1** as the main metric.
 
-### Vocabulary
+**Why:** macro-F1 gives every size an equal say, so guessing the common size can't hide. Accuracy can.
 
-The words the model knows: the 5,000 most common in **train**, plus `<unk>` for everything else. Built from train only: building it from val or test would leak their words into training.
+**How:**
 
-### Baseline
+| Model (within val) | Rule                         | Macro-F1 | Accuracy |
+| ------------------ | ---------------------------- | -------: | -------: |
+| Majority           | always "S"                   |    0.086 |    0.346 |
+| Project majority   | each team's most common size |    0.261 |    0.377 |
 
-A model that doesn't learn from the text. **Majority** always answers the most common size. **Project majority** answers each team's most common size.
+**Result:** knowing the team alone triples macro-F1. A model that can't beat 0.261 has learned to recognise teams, not tasks.
 
-### Macro-F1
+## 2.3 · The network
 
-The F1 score of each size, averaged, so XXL counts as much as S. Our main metric, because "always S" can get decent accuracy but a terrible macro-F1.
+**Problem:** we need something that can learn which word combinations point to which size.
 
-### Logits, softmax, cross-entropy
+**What we did:** a small MLP, 5,000 inputs → 64 hidden units → 6 outputs.
 
-Logits are the model's raw scores, one per size. Softmax turns them into probabilities. Cross-entropy is `-log(probability of the right size)`: 0 when right and sure, large when confidently wrong.
+**Why:** it's the smallest network with a hidden layer. With no hidden layer it's a plain logistic regression, which we train too as a comparison.
 
-### Gradient and optimizer
-
-The gradient says, for every weight, which direction makes the loss go down. The optimizer (AdamW) takes a small step that way.
-
-### Epoch, overfitting and early stopping
-
-An epoch is one pass over the training data. Overfitting is when train loss keeps falling but validation stops improving: the model is memorising, not learning. Early stopping keeps the epoch with the best validation score.
-
-## Build it
-
-### 1. Text to numbers
+**How:**
 
 ```python
-TOKEN_RE = re.compile(r"<code>|<url>|<stacktrace>|[a-z0-9]+")
-
-vocab = Vocabulary.build(train["text"].tolist(), min_count=5, max_size=5000)
-X = vectorize(texts, vocab)  # (N, 5000) floats: log1p(count of each word)
+model = MLP(len(vocab), [64], 6)  # 320,454 learnable numbers
 ```
 
-Full file: [`bow.py`](https://github.com/darshantj/dev-darshan/blob/main/packages/effort-estimator/src/effort_estimator/bow.py)
+**Result:** untrained, it scores _below_ guessing (macro-F1 0.027): its random starting values favour XL and XXL for almost every issue.
 
-- The cleaning placeholders stay single tokens, so "this issue had code" is a feature the model can use.
-- `log1p(count)` stops long issues from shouting: 1 → 0.69, 10 → 2.4, 100 → 4.6.
-- Ties between equally common words are broken alphabetically, so the same data always gives the same vocabulary.
+## 2.4 · Scores to loss
 
-**What the vocabulary looks like:** 9,857 words appear at least 5 times in train. The top 5,000 cover 92.5% of train tokens, and 10% of val tokens become `<unk>`, mostly IDs, names and new topics like `kafka`. The words that predict size are partly what you'd expect (`implement` and `epic` lean large, `rename` small), but the strongest are **project names**: much of the signal is _which team wrote it_.
+**Problem:** training needs one number that says how wrong the model is.
 
-### 2. Baselines and metrics
+**What we did:** softmax turns the 6 scores into probabilities; cross-entropy scores the probability of the right size.
+
+**Why:** the loss rewards every small improvement in confidence, even when the predicted size doesn't change. Accuracy doesn't.
+
+**How:**
+
+| Probability on the right size | Loss |
+| ----------------------------- | ---: |
+| 1.0 (sure and right)          | 0.00 |
+| 1/6 (a guess)                 | 1.79 |
+| 0.01 (sure and wrong)         | 4.61 |
+
+**Result:** an untrained model should start near `log(6) ≈ 1.79`. That's a free check that the setup is correct.
+
+## 2.5 · The training loop
+
+**Problem:** the network starts random and has to learn from 13,696 examples.
+
+**What we did:** repeat for every batch: predict, compute the loss, compute gradients, nudge the weights.
+
+**Why:** after each pass we score validation and keep only the best epoch, which protects against overfitting.
+
+**How:**
 
 ```python
-MajorityBaseline().fit(train).predict(val)         # always "S"
-ProjectMajorityBaseline().fit(train).predict(val)  # each team's usual size
+loss = F.cross_entropy(model(X), y, weight=class_weight)
+optimizer.zero_grad()
+loss.backward()
+optimizer.step()
 ```
 
-Full files: [`baselines.py`](https://github.com/darshantj/dev-darshan/blob/main/packages/effort-estimator/src/effort_estimator/baselines.py) · [`metrics.py`](https://github.com/darshantj/dev-darshan/blob/main/packages/effort-estimator/src/effort_estimator/metrics.py)
+**Result:**
 
-| Model            | Split  | Macro-F1 | Accuracy | Within-one |
-| ---------------- | ------ | -------: | -------: | ---------: |
-| Majority         | within |    0.086 |    0.346 |      0.750 |
-| Project majority | within |    0.261 |    0.377 |      0.786 |
-| Majority         | cross  |    0.119 |    0.558 |      0.938 |
-| Project majority | cross  |    0.119 |    0.558 |      0.938 |
+<!-- Fill in from `scripts/train_bow.py`: the "best epoch" line of each run. -->
 
-Knowing the team alone triples macro-F1 in `within`, without reading a word. **That's the bar.** In `cross`, every val team is new, so project majority falls back to "always S", and the high accuracy there means nothing: 56% of cross val issues are S.
+| Model (within val)      | Macro-F1 | Accuracy |
+| ----------------------- | -------: | -------: |
+| Project majority        |    0.261 |    0.377 |
 
-### 3. The network
+## 2.6 · Save, load, predict
 
-```python
-model = MLP(len(vocab), [64], 6)  # 5,000 → 64 → ReLU → 6 logits
-```
+**Problem:** a model that only exists in memory can't be used again.
 
-Full file: [`mlp.py`](https://github.com/darshantj/dev-darshan/blob/main/packages/effort-estimator/src/effort_estimator/mlp.py)
+**What we did:** save the weights with everything needed to use them (vocabulary, layer sizes, typical points per size) in one checkpoint file.
 
-That's 320,454 parameters, 99.9% of them in the first layer: one weight per word per hidden unit. `MLP(len(vocab), [], 6)`, with no hidden layer, is a logistic regression, which is worth training too as a comparison.
+**Why:** the model has to give the same answer tomorrow, from raw issue text, cleaned exactly as the training data was.
 
-Untrained, it's worse than guessing: its random biases favour XL and XXL, so it answers one of those for almost every issue (macro-F1 0.027).
-
-### 4. Logits to loss
-
-```python
-shifted = logits - logits.max(dim=-1, keepdim=True).values  # stops exp() overflowing
-probs = shifted.exp() / shifted.exp().sum(dim=-1, keepdim=True)
-loss = -torch.log(probs[torch.arange(B), targets]).mean()
-```
-
-Full file: [`from_scratch.py`](https://github.com/darshantj/dev-darshan/blob/main/packages/effort-estimator/src/effort_estimator/from_scratch.py)
-
-Written by hand, then tested against `F.cross_entropy`, with and without class weights. With weights, PyTorch divides by the **sum of the weights used**, not by the batch size. The sanity check: an untrained model's loss should start near `log(6) ≈ 1.79`.
-
-### 5. The training loop
-
-```python
-for *inputs, y in iterate_batches(train, batch_size, shuffle=True, generator=g):
-    loss = F.cross_entropy(model(*inputs), y, weight=class_weight)
-    optimizer.zero_grad(set_to_none=True)  # 1. forget the last batch's gradients
-    loss.backward()                        # 2. how does each weight affect the loss?
-    nn.utils.clip_grad_norm_(trainable, 1.0)
-    optimizer.step()                       # 3. nudge every weight downhill
-```
-
-Full file: [`training.py`](https://github.com/darshantj/dev-darshan/blob/main/packages/effort-estimator/src/effort_estimator/training.py)
-
-After every epoch it scores val. It keeps a copy of the weights whenever val macro-F1 improves, stops after a few epochs without improvement, and puts the best weights back. Any model that returns logits works with it, including the GPT in Module 6.
-
-### 6. Save, load, predict
+**How:**
 
 ```python
 est = load_estimator(Path("checkpoints/bow-within.pt"))
-est.estimate("Fix typo in the README")  # Prediction(bucket="XS", points=1.0, confidence=…)
+est.estimate("Fix typo in the README")  # → XS (≈1 point), confidence …
 ```
 
-Full files: [`checkpoint.py`](https://github.com/darshantj/dev-darshan/blob/main/packages/effort-estimator/src/effort_estimator/checkpoint.py) · [`estimator.py`](https://github.com/darshantj/dev-darshan/blob/main/packages/effort-estimator/src/effort_estimator/estimator.py) · [`train_bow.py`](https://github.com/darshantj/dev-darshan/blob/main/packages/effort-estimator/scripts/train_bow.py)
+**Result:** a working estimator, and the bar for the GPT.
 
-A checkpoint holds everything needed to use the model again: weights, layer sizes, the vocabulary, and the typical story points per size. `estimate` cleans raw text exactly as the training data was cleaned. It's loaded with `weights_only=True`, so a checkpoint from anywhere else can't run code.
+## Gotchas
 
-## Check it works
+- Build the vocabulary from **train only**. Words from val or test would leak.
+- Don't apply softmax before `F.cross_entropy`. It does that itself, and training silently gets worse.
+- Score on validation. Test stays sealed until the final evaluation.
 
-```bash
-cd packages/effort-estimator
-uv run --group gpu pytest
-uv run --group gpu python scripts/train_bow.py               # one hidden layer
-uv run --group gpu python scripts/train_bow.py --hidden --out checkpoints/bow-within-linear.pt
-uv run --group gpu python scripts/train_bow.py --split cross
-```
+## Go deeper
 
-<!-- Fill in from your runs: val scores at the best epoch. -->
+Notebook: [`02_first_estimator.ipynb`](https://github.com/darshantj/dev-darshan/blob/main/packages/effort-estimator/notebooks/02_first_estimator.ipynb): vocabulary, size words, baselines and the untrained model, in detail.
 
-| Model                   | Split  | Macro-F1 | Accuracy | Within-one |
-| ----------------------- | ------ | -------: | -------: | ---------: |
-| Project majority        | within |    0.261 |    0.377 |      0.786 |
-| BoW logistic regression | within |          |          |            |
-| BoW MLP [64]            | within |          |          |            |
-| Project majority        | cross  |    0.119 |    0.558 |      0.938 |
-| BoW MLP [64]            | cross  |          |          |            |
-
-**Watch the training log:** train loss keeps falling, while val loss bottoms out after a few epochs and then rises. That's overfitting, live, and the reason early stopping exists.
-
-**Break it on purpose:** in `MLP`, store the layers in a plain Python list instead of `nn.Sequential`. The gradient test fails, because PyTorch can't see the parameters, so training "runs" without learning anything.
-
-## Common mistakes
-
-**Building the vocabulary from all the data.** Words that only appear in val get their own slots: leakage. Fix: `Vocabulary.build(train[...])`, and val unknowns map to `<unk>`.
-
-**Counting tokens instead of issues when looking for size words.** One long issue with a pasted log repeats the same IDs dozens of times and tops every list. Fix: count how many _issues_ mention a word.
-
-**Softmax before `F.cross_entropy`.** It applies softmax itself; doing it twice trains badly without any error. Fix: the model returns logits, and softmax only appears when you want probabilities to show.
-
-**Weighted loss divided by the batch size.** PyTorch divides by the sum of the weights used. Fix: `(w * losses).sum() / w.sum()`, tested against `F.cross_entropy`.
-
-**Judging the model on test.** Every look at test that changes a decision turns it into another validation set. Fix: everything in this module is scored on val; test waits for Module 7.
+Code: [`bow.py`](https://github.com/darshantj/dev-darshan/blob/main/packages/effort-estimator/src/effort_estimator/bow.py) · [`baselines.py`](https://github.com/darshantj/dev-darshan/blob/main/packages/effort-estimator/src/effort_estimator/baselines.py) · [`metrics.py`](https://github.com/darshantj/dev-darshan/blob/main/packages/effort-estimator/src/effort_estimator/metrics.py) · [`mlp.py`](https://github.com/darshantj/dev-darshan/blob/main/packages/effort-estimator/src/effort_estimator/mlp.py) · [`from_scratch.py`](https://github.com/darshantj/dev-darshan/blob/main/packages/effort-estimator/src/effort_estimator/from_scratch.py) · [`training.py`](https://github.com/darshantj/dev-darshan/blob/main/packages/effort-estimator/src/effort_estimator/training.py) · [`estimator.py`](https://github.com/darshantj/dev-darshan/blob/main/packages/effort-estimator/src/effort_estimator/estimator.py) · [`train_bow.py`](https://github.com/darshantj/dev-darshan/blob/main/packages/effort-estimator/scripts/train_bow.py)
 
 ## Test yourself
 
-**1. "Always S" gets 35% accuracy on within val. Why is its macro-F1 only 0.086?**
+**1. "Always S" gets 35% accuracy. Why is its macro-F1 only 0.086?**
 
 ::: details Answer
-Only S gets a non-zero F1 (about 0.51); the other five sizes are never predicted, so their F1 is 0. The average over six sizes is about 0.51 / 6.
+Only S gets a non-zero F1 (about 0.51). The other five sizes score 0, and the average over six is about 0.51 / 6.
 :::
 
-**2. Why is project majority the baseline that matters in `within`?**
+**2. What should an untrained model's loss be?**
 
 ::: details Answer
-It shows how far knowing the team gets you without reading the task. A model that can't beat it has learned to recognise teams, not to judge tasks.
+About `log(6) ≈ 1.79`, because every size gets about 1/6. Much higher means a bug in the setup.
 :::
 
-**3. What should an untrained model's loss be, and why?**
+**3. Train loss keeps falling, but validation stopped improving. What's happening?**
 
 ::: details Answer
-About `log(6) ≈ 1.79`. Its logits are small and similar, so every size gets about 1/6, and `-log(1/6) = log(6)`. Far above that means it starts out confidently wrong: a bug in the setup.
-:::
-
-**4. What are the three steps inside every training batch, in order?**
-
-::: details Answer
-`optimizer.zero_grad()` to forget the last batch's gradients, `loss.backward()` to compute new ones, `optimizer.step()` to move the weights. Skip the first and gradients pile up across batches.
-:::
-
-**5. Train loss keeps falling, but val macro-F1 stopped improving three epochs ago. What's happening, and what does the training loop do?**
-
-::: details Answer
-Overfitting: the model is memorising train issues. The loop stops (early stopping) and restores the weights from the best val epoch.
+Overfitting: the model is memorising train issues. Training stops and keeps the best validation epoch.
 :::
 
 ---

@@ -1,106 +1,87 @@
 # GPT from scratch
 
-> I use AI models every day, and I wanted to know what actually happens inside one. So I'm building a small GPT in Python, one idea at a time, and then giving it a real job from my own work: reading a software task and guessing how big it is.
+> I use ChatGPT every day, and I wanted to know what actually happens inside one. So I'm building my own, small enough to train on one home GPU, following Andrej Karpathy's video one idea at a time.
 
 ::: tip TL;DR
 
-- **You build:** a small transformer, written from scratch in PyTorch, that predicts a task's effort size (XS, S, M, L or XL).
-- **You learn:** tokens, embeddings, self-attention, transformers, pretraining and fine-tuning, and how to tell whether a model is any good.
-- **You need:** to be comfortable with JavaScript or TypeScript. No Python or machine-learning experience required. I started with neither.
+- **You build:** a tokenizer, a GPT trained on simple stories, a chat version that answers in turns, and an API to talk to it.
+- **You learn:** tokens, embeddings, self-attention, transformers, pretraining and chat fine-tuning.
+- **You need:** to be comfortable with JavaScript or TypeScript. No Python or machine-learning experience required.
 
 :::
-
-## Why I'm doing this
-
-Every sprint planning I've sat in has the same moment: someone reads a ticket out loud and the room tries to agree on a number. Sometimes it's quick. Often it isn't. I wanted to know whether a model could learn that instinct from past tickets, and building one myself seemed like the best way to understand how these models work, not just how to call them.
 
 ## What we're building
 
-A command that reads a task description and answers with a size:
-
 ```text
-$ estimate "Add Google OAuth login to the Node API and React app"
-→ M  (≈3 story points)  confidence 0.62
+POST /v1/chat
+{ "messages": [{ "role": "user", "content": "Tell me a story about a dog." }] }
+
+→ "Once upon a time, there was a little dog named Max. Max loved to play in the park…"
 ```
 
-That's the whole of Phase 1. No chat, no planner, no UI. One narrow job that a small model can actually learn, with a score that tells us whether it worked.
-
-::: info Why so narrow?
-A model you train at home on one GPU can't plan a project the way a large chat model can. It _can_ learn one well-defined task from a few thousand examples. Starting narrow means every result can be measured, and every line of code can be explained.
-:::
-
-## How it fits together
-
-The same model is trained in two stages:
+It's a real GPT, the same architecture as the one in the video, trained in two stages, exactly like ChatGPT, just millions of times smaller:
 
 ```mermaid
 flowchart LR
-  D[Thousands of real<br/>issue descriptions] --> P[1 · Pretrain<br/>predict the next token]
-  P -->|a model that knows<br/>how developers write| F[2 · Fine-tune<br/>predict the size]
-  L[Issues labelled<br/>with story points] --> F
-  F --> E[estimate CLI]
+  S[TinyStories<br/>simple English stories] --> P[1 · Pretrain<br/>predict the next token]
+  P -->|a model that can write| F[2 · Chat fine-tune<br/>answer, then stop]
+  D[Dolly 15k<br/>questions and answers] --> F
+  F --> A[API]
 ```
 
-1. **Pretrain.** The model reads issue text and learns to guess the next token. By the end it can write issues that sound like a developer wrote them.
-2. **Fine-tune.** We add a small classification head on top and train it to predict the size label.
-
-_This two-stage pattern is how large models are trained too, just at a much smaller scale._
+::: warning Set your expectations
+A model this size learns to write fluent, simple English and to answer in turns. It won't know facts the way ChatGPT does: that takes billions of parameters and most of the internet. The point is to understand every piece.
+:::
 
 ## The modules
 
-Each module gets its own page on this site. Links appear as pages are published.
+Each module adds working code to the repo and a short page here. Links appear as pages are published.
 
-| Module | What you learn                                                          |
-| ------ | ----------------------------------------------------------------------- |
-| 0      | Setup, Python for JavaScript developers, tensors, PyTorch on the GPU    |
-| 1      | The minimum ML theory: logits, softmax, loss, gradients, train/val/test |
-| 2      | The dataset: finding, cleaning and splitting labelled issues            |
-| 3      | Tokenization, batching, baselines and a bigram model                    |
-| 4      | How self-attention works, one version at a time                         |
-| 5      | Building and pretraining the transformer                                |
-| 6      | Fine-tuning it to predict effort size                                   |
-| 7      | Evaluating honestly: macro-F1, confusion matrix, error analysis         |
-| 8      | Shipping: the `estimate` CLI, README and model card                     |
+| Module | What you build                                               | Watch (Karpathy) |
+| ------ | ------------------------------------------------------------ | ---------------- |
+| 0      | Setup: the Python package, PyTorch on the GPU                | 0:00–7:52        |
+| 1      | The data: TinyStories and Dolly 15k, downloaded and explored | 7:52–9:28        |
+| 2      | A BPE tokenizer, trained from scratch                        | 9:28–14:27       |
+| 3      | Batches and the bigram model: the simplest language model    | 14:27–42:13      |
+| 4      | Self-attention                                               | 42:13–1:19:11    |
+| 5      | The GPT, pretrained on TinyStories                           | 1:19:11–1:46:22  |
+| 6      | Generating text: temperature, top-k and a CLI                | 1:37:49 onwards  |
+| 7      | Chat fine-tuning on Dolly 15k                                | 1:48:53–1:54:32  |
+| 8      | The API: a FastAPI app serving the model                     | —                |
 
-## Quizzes along the way
+Two parts go beyond the video: a **BPE tokenizer** (the video uses one token per character) and **chat fine-tuning** (the video explains it but doesn't build it).
 
-I learn best when I have to answer a question before moving on, so every module has quizzes built in:
+## How each page works
 
-- **Checkpoints** in the middle of the module: a few quick questions after each big idea, so you find a gap before you build on it.
-- **A five-question quiz** at the end, covering the whole module.
+Every lesson is five short answers, with one small example:
 
-Answers are hidden until you open them. Try each question before you look.
+- **Problem:** what goes wrong without it.
+- **What we did:** the step, in one sentence.
+- **Why:** the reason for this choice.
+- **How:** a small example, not a wall of code.
+- **Result:** what it achieved, with a number where there is one.
 
-## Timeline
-
-This is the pace I'm working at: about one hour on weekdays and three to four hours at the weekend.
-
-| Week | Modules | You finish with                                             |
-| ---- | ------- | ----------------------------------------------------------- |
-| 1    | 0, 1    | Python and PyTorch running on the GPU; tensors make sense   |
-| 2    | 2       | A clean, split dataset                                      |
-| 3    | 3       | A tokenizer, two baselines and a bigram model on issue text |
-| 4    | 4       | A self-attention head you can explain line by line          |
-| 5    | 5       | A small GPT that writes believable issues                   |
-| 6    | 6       | The effort classifier, fine-tuned                           |
-| 7    | 7, 8    | A results table against the baselines, and a tagged release |
+Every page ends with a few quick questions. Answers are hidden until you open them.
 
 ## Where the code lives
 
-Everything is in one package: [`packages/effort-estimator`](https://github.com/darshantj/dev-darshan/tree/main/packages/effort-estimator). It's a Python package inside the pnpm monorepo.
-
 ```text
-packages/effort-estimator/
-├── package.json          lets pnpm and Turborepo run the Python checks
-├── pyproject.toml        Python's package.json
-├── src/effort_estimator/ code we keep
+packages/mini-gpt/        the model, tokenizer, training and chat (Python)
+├── src/mini_gpt/         code we keep
+├── scripts/              one script per step: download, prepare, train, chat
 ├── tests/                pytest tests
-├── notebooks/            experiments
-└── data/, checkpoints/   datasets and weights (git-ignored)
+└── data/, checkpoints/   datasets and trained weights (git-ignored)
+
+apps/mini-gpt-api/        the HTTP API (Python, FastAPI): Module 8
 ```
 
-Pages show short examples from that folder, each with a link to the full file on GitHub.
+## The data
+
+| Dataset                                                                      | Used for         | Licence          |
+| ---------------------------------------------------------------------------- | ---------------- | ---------------- |
+| [TinyStories](https://huggingface.co/datasets/roneneldan/TinyStories)        | pretraining      | CDLA-Sharing-1.0 |
+| [Dolly 15k](https://huggingface.co/datasets/databricks/databricks-dolly-15k) | chat fine-tuning | CC BY-SA 3.0     |
 
 ---
 
-**Next:** [Module 0 · Setup and Python for JavaScript developers](./00-setup)
+**Next:** [Module 0 · Setup](./00-setup)

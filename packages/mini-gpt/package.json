@@ -1,5 +1,5 @@
 {
-  "name": "@dev-darshan/effort-estimator",
+  "name": "@dev-darshan/mini-gpt",
   "private": true,
   "description": "Python package. These scripts let Turborepo run its checks with the rest of the monorepo.",
   "scripts": {

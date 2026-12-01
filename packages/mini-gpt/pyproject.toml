@@ -1,36 +1,28 @@
 [project]
-name = "effort-estimator"
+name = "mini-gpt"
 version = "0.1.0"
-description = "A small transformer, built from scratch, that estimates the effort size of a software task."
+description = "A small ChatGPT built from scratch: BPE tokenizer, GPT pretraining, chat fine-tuning."
 readme = "README.md"
 requires-python = ">=3.12"
-dependencies = [
-    "numpy>=2.5",
-    "pandas>=3.1.2",
-    "pyarrow>=26.0.1",
-]
+dependencies = []                     # each module adds what it needs
 
 # Installed by `uv sync` and `uv run`, never shipped. Like devDependencies.
 [dependency-groups]
 dev = ["pytest>=8", "ruff>=0.8"]
-gpu = ["torch"]                       # only installed when you ask for it
-notebook = [
-    "ipykernel>=7.4.0",
-]
+gpu = ["torch"]                       # only installed when you ask for it: uv sync --group gpu
 
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/effort_estimator"]
+packages = ["src/mini_gpt"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 
 [tool.ruff]
 line-length = 100
-extend-exclude = ["notebooks"]
 
 [tool.uv]
 environments = ["sys_platform == 'linux'"]   # ROCm wheels only exist for Linux
@@ -41,7 +33,7 @@ numpy = { index = "pypi" }          # the PyTorch index mirrors numpy; take it f
 
 [[tool.uv.index]]
 name = "pytorch-rocm"
-url = "https://download.pytorch.org/whl/rocm10.0"   # from the selector
+url = "https://download.pytorch.org/whl/rocm10.0"
 explicit = false                      # also serves torch's ROCm runtime (`rocm`, `rocm-sdk-*`); PyPI only has a placeholder `rocm`
 
 [[tool.uv.index]]
