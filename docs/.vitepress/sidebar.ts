@@ -37,6 +37,7 @@ export const sidebar: DefaultTheme.Sidebar = {
       items: [
         { text: 'Overview: what we build', link: '/gpt/' },
         { text: '00 · Setup', link: '/gpt/00-setup' },
+        { text: '01 · The data', link: '/gpt/01-data' },
       ],
     },
     {

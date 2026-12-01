@@ -4,7 +4,11 @@ version = "0.1.0"
 description = "A small ChatGPT built from scratch: BPE tokenizer, GPT pretraining, chat fine-tuning."
 readme = "README.md"
 requires-python = ">=3.12"
-dependencies = []                     # each module adds what it needs
+dependencies = [
+    "huggingface-hub>=0.30",            # Module 1: download the datasets
+    "numpy>=2.5",
+    "pyarrow>=26.0.1",                  # Module 1: read TinyStories' parquet files
+]
 
 # Installed by `uv sync` and `uv run`, never shipped. Like devDependencies.
 [dependency-groups]

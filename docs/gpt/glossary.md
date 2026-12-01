@@ -27,3 +27,25 @@ A private copy of Python with its own packages, kept in `.venv/`. Python's versi
 ### Dependency group
 
 A named set of extra packages, like `devDependencies`. We use `dev` for tools and `gpu` for PyTorch.
+
+## 01 · The data
+
+### Pretraining
+
+The first training stage: the model reads lots of text and learns to predict the next token. This is where it learns to write.
+
+### Fine-tuning
+
+Further training on a smaller, targeted dataset, here conversations, to change how the model behaves.
+
+### Validation set
+
+Examples held out from training, used only to measure how well the model does on text it hasn't seen.
+
+### Parquet
+
+A compact, column-based file format. TinyStories is shipped as Parquet files.
+
+### JSONL
+
+A text file with one JSON object per line. Dolly 15k is one JSONL file.

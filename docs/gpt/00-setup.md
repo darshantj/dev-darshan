@@ -58,20 +58,22 @@ uv run --group gpu python scripts/check_gpu.py
 ```
 
 ```text
-         torch: 2.x.x+rocm…
+         torch: 2.15.0+rocm10.0
        backend: rocm
  gpu_available: True
            gpu: AMD Radeon RX 7900 XTX
-        matmul: 4096×4096 on cuda in … ms (… TFLOPS)
+ gpu_memory_gb: 25.8
+        matmul: 4096×4096 on cuda in 5.6 ms (24.6 TFLOPS)
 ```
 
-**Result:** <!-- fill in: your TFLOPS --> If `gpu_available` is `False`, see the first gotcha.
+**Result:** PyTorch sees the RX 7900 XTX and its 25.8 GB of memory, and multiplies two 4096×4096 matrices in 5.6 ms: about 24.6 trillion operations per second. That's plenty for every model in this course.
 
 ## Gotchas
 
 - `gpu_available: False` usually means your user isn't in the `render` and `video` groups: `sudo usermod -aG render,video $USER`, then log out and in.
 - Always run GPU code with `uv run --group gpu …`. Plain `uv run` doesn't install PyTorch.
 - The first GPU call is slow because kernels compile. Time the second one, as the script does.
+- A warning mentioning `_conversion_method_template` means NumPy isn't installed yet. It's harmless, and Module 1 adds NumPy.
 
 ## Go deeper
 
@@ -99,4 +101,4 @@ The first call also compiles GPU kernels, so it's much slower than normal.
 
 ---
 
-**Next:** Module 01 · The data (coming soon)
+**Next:** [Module 01 · The data](./01-data)
