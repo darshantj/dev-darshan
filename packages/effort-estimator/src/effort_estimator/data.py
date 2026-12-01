@@ -26,3 +26,11 @@ def load_raw_data(path: Path) -> pd.DataFrame:
 
     combined_df = pd.concat(dataframes, ignore_index=True)
     return combined_df
+
+
+def load_processed(processed_dir: Path, strategy: str) -> dict[str, pd.DataFrame]:
+    """The train, val and test splits written by scripts/prepare_data.py for one strategy."""
+    folder = processed_dir / strategy
+    if not folder.is_dir():
+        raise FileNotFoundError(f"{folder} not found; run scripts/prepare_data.py first")
+    return {name: pd.read_parquet(folder / f"{name}.parquet") for name in ("train", "val", "test")}
