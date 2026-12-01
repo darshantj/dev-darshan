@@ -38,6 +38,7 @@ export const sidebar: DefaultTheme.Sidebar = {
         { text: 'Overview: what we build', link: '/gpt/' },
         { text: '00 · Setup, Python and tensors', link: '/gpt/00-setup' },
         { text: '01 · The dataset', link: '/gpt/01-dataset' },
+        { text: '02 · Your first estimator', link: '/gpt/02-first-estimator' },
       ],
     },
     {

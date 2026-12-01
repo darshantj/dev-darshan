@@ -194,4 +194,4 @@ When a result looks odd in Module 7, it tells you exactly which settings and row
 
 ---
 
-**Next:** Module 02 · Your first estimator (coming soon)
+**Next:** [Module 02 · Your first estimator](./02-first-estimator)

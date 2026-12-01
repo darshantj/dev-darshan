@@ -53,3 +53,57 @@ Inconsistent or wrong labels in the training data, such as the same task getting
 ### Parquet
 
 A columnar file format that keeps column types and is much smaller and faster than CSV.
+
+## 02 · Your first estimator
+
+### Bag of words
+
+Turning a text into one count per vocabulary word. Word order is lost.
+
+### Vocabulary
+
+The tokens a model knows, each with an ID. Built from train only; everything else becomes `<unk>`.
+
+### Baseline
+
+A simple model that doesn't learn from the input, such as "always the most common size". A real model is only as good as its margin over the baselines.
+
+### Macro-F1
+
+The F1 score of each class, averaged so every class counts equally. Our main metric.
+
+### Logits
+
+A model's raw scores, one per class. Any real number; bigger means more likely.
+
+### Softmax
+
+Turns logits into probabilities: `exp` each one, then divide by the sum.
+
+### Cross-entropy
+
+The loss for classification: `-log(probability of the correct class)`.
+
+### Gradient
+
+For every weight, the direction and size of change that would lower the loss.
+
+### Optimizer
+
+The algorithm that updates the weights from the gradients. We use AdamW.
+
+### Epoch
+
+One full pass over the training data.
+
+### Overfitting
+
+When the model keeps improving on train but stops improving, or gets worse, on validation.
+
+### Early stopping
+
+Stopping training when validation stops improving, and keeping the best epoch's weights.
+
+### Checkpoint
+
+A saved model: its weights plus everything needed to use it again.
