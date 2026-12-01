@@ -1,11 +1,11 @@
 # 00 · Setup, Python and tensors
 
-> Before we can build a GPT, we need three things: Python running inside our JavaScript monorepo, PyTorch talking to the GPU, and enough tensor fluency to read Karpathy's code without stopping every line.
+> Before we can build a GPT, we need three things: Python running inside our JavaScript monorepo, PyTorch talking to the GPU, and enough [tensor](./glossary#tensor) fluency to read Karpathy's code without stopping every line.
 
 ::: tip TL;DR
 
 - **You build:** a Python package inside the pnpm monorepo, PyTorch running on an AMD GPU, and the first real project code: size buckets and label encoding.
-- **Remember:** a tensor is an n-dimensional array with one dtype, living on one device. Shapes are everything.
+- **Remember:** a tensor is an n-dimensional array with one [dtype](./glossary#dtype), living on one device. Shapes are everything.
 - **You end up with:** `packages/effort-estimator` with tests that run in CI, and a GPU that answers `True`.
 
 :::
@@ -24,13 +24,13 @@ There's a second problem: this monorepo is built around pnpm and Turborepo, whic
 
 ## Key concepts
 
-### uv and the virtual environment
+### uv and the [virtual environment](./glossary#virtual-environment)
 
 `uv` is Python's npm and nvm in one. `.venv/` is a private copy of Python with its own packages, Python's `node_modules`. `pyproject.toml` is Python's `package.json`, and `uv.lock` is its lockfile.
 
 ### Dependency groups
 
-Like `devDependencies`, but you can have as many as you like. We use `dev` (pytest and ruff, installed everywhere) and `gpu` (PyTorch, only on the machine with the GPU). CI never downloads the multi-gigabyte ROCm build.
+Like `devDependencies`, but you can have as many as you like. We use `dev` (pytest and ruff, installed everywhere) and `gpu` (PyTorch, only on the machine with the GPU). CI never downloads the multi-gigabyte [ROCm](./glossary#rocm) build.
 
 ### ROCm
 
@@ -44,7 +44,7 @@ Every tensor carries all three. Most errors you will see are one of them being w
 
 The shape you'll see more than any other. **B**atch: how many examples at once. **T**ime: positions in the text. **C**hannels: the numbers describing each token.
 
-### Broadcasting
+### [Broadcasting](./glossary#broadcasting)
 
 When shapes differ, PyTorch lines them up **from the right**. Each pair of dimensions must be equal, or one of them must be 1, which gets stretched to fit.
 
@@ -86,9 +86,9 @@ The model will predict a **size**, not an exact number of story points. Teams di
 ```python
 BUCKETS = [(1, "XS"), (3, "S"), (5, "M"), (8, "L"), (13, "XL")]  # (upper limit, label)
 
-points_to_bucket(3)     # "S"
-points_to_bucket(8.5)   # "XL": fractions round up to the next bucket
-points_to_bucket(40)    # "XXL": anything above 13
+points_to_bucket(3)  # "S"
+points_to_bucket(8.5)  # "XL": fractions round up to the next bucket
+points_to_bucket(40)  # "XXL": anything above 13
 points_to_bucket(None)  # None: no estimate, so no label
 ```
 
@@ -114,7 +114,9 @@ Full file: [`labels.py`](https://github.com/darshantj/dev-darshan/blob/main/pack
 The tests start with `pytest.importorskip("torch")`. On your machine they run; in CI, where torch isn't installed, the file is skipped instead of failing.
 
 ```python
-torch = pytest.importorskip("torch")  # skips the file when torch isn't installed (as in CI)
+torch = pytest.importorskip(
+    "torch"
+)  # skips the file when torch isn't installed (as in CI)
 
 
 def test_encode_labels_docstring_example():
@@ -181,4 +183,4 @@ The ROCm build is several gigabytes and only works on Linux with an AMD GPU. CI 
 
 ---
 
-**Next:** Module 01 · The ML basics (coming soon)
+**Next:** [Module 01 · The dataset](./01-dataset)

@@ -27,3 +27,29 @@ AMD's platform for running GPU code, the equivalent of NVIDIA's CUDA. PyTorch's 
 ### Virtual environment
 
 A private copy of Python with its own packages, kept in `.venv/`. Python's version of `node_modules`.
+
+## 01 · The dataset
+
+### DataFrame
+
+pandas' table type. You work on whole columns at once instead of looping over rows.
+
+### Data leakage
+
+When the model sees information during training that it couldn't have in real use. It inflates the score without making the model better.
+
+### Train, validation and test sets
+
+Train is what the model learns from. Validation is for comparing models and settings. Test is used once, at the end, for the final score.
+
+### Distribution drift
+
+When the data changes over time. Here, newer issues tend to get smaller estimates than older ones.
+
+### Label noise
+
+Inconsistent or wrong labels in the training data, such as the same task getting two different estimates.
+
+### Parquet
+
+A columnar file format that keeps column types and is much smaller and faster than CSV.
