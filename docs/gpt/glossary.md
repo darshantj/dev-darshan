@@ -49,3 +49,25 @@ A compact, column-based file format. TinyStories is shipped as Parquet files.
 ### JSONL
 
 A text file with one JSON object per line. Dolly 15k is one JSONL file.
+
+## 02 · The tokenizer
+
+### Token
+
+The unit a model reads and writes: here, a byte, a merged chunk of text, or a special token. Each has an integer ID.
+
+### Tokenizer
+
+Turns text into token IDs (encode) and back (decode).
+
+### BPE (byte-pair encoding)
+
+A tokenizer trained by repeatedly merging the most frequent neighbouring pair of tokens into a new token.
+
+### Vocabulary size
+
+How many different token IDs exist: 4,096 here. The model's input and output layers have one row per token.
+
+### Special token
+
+A token with a job, like marking the end of a story or the start of a reply. Never produced by merging.

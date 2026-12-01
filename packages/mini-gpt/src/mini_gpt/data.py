@@ -82,3 +82,22 @@ def split_records(records: list, val_fraction: float = 0.05, seed: int = 1337):
     random.Random(seed).shuffle(shuffled)
     n_val = max(1, int(len(shuffled) * val_fraction))
     return shuffled[n_val:], shuffled[:n_val]
+
+
+def encode_stories(tok, stories, log=None):
+    """Module 2: all stories as one stream of token IDs, each followed by <|endoftext|>, as a
+    uint16 numpy array (2 bytes per token: IDs must be below 65,536)."""
+    import numpy as np
+
+    from mini_gpt.bpe import END_OF_TEXT
+
+    if tok.vocab_size > 2**16:
+        raise ValueError("vocab_size must fit in uint16 (at most 65,536)")
+    eot = tok.special[END_OF_TEXT]
+    ids: list[int] = []
+    for n, story in enumerate(stories, 1):
+        ids.extend(tok.encode_ordinary(story))
+        ids.append(eot)
+        if log and n % 200_000 == 0:
+            log(f"  {n:,} stories, {len(ids):,} tokens")
+    return np.array(ids, dtype=np.uint16)

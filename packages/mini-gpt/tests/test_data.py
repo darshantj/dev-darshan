@@ -73,3 +73,16 @@ def test_iter_stories_reads_parquet(tmp_path):
     files = tinystories_files(tmp_path, "train")
     assert list(iter_stories(files)) == ["One.", "Two.", "Three."]
     assert list(iter_stories(files, limit=2)) == ["One.", "Two."]
+
+
+def test_encode_stories_ends_each_story_with_endoftext():
+    pytest.importorskip("numpy")
+    from mini_gpt.bpe import END_OF_TEXT, BPETokenizer
+    from mini_gpt.data import encode_stories
+
+    tok = BPETokenizer.train("the cat sat. the dog ran. " * 20, vocab_size=280)
+    ids = encode_stories(tok, ["the cat sat.", "the dog ran."])
+    eot = tok.special[END_OF_TEXT]
+    assert ids.dtype.name == "uint16"
+    assert list(ids).count(eot) == 2 and ids[-1] == eot
+    assert tok.decode(ids.tolist()) == f"the cat sat.{END_OF_TEXT}the dog ran.{END_OF_TEXT}"

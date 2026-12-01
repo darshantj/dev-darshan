@@ -97,4 +97,4 @@ To measure how well the chat model does on questions it never trained on.
 
 ---
 
-**Next:** Module 02 · The tokenizer (coming soon)
+**Next:** [Module 02 · The tokenizer](./02-tokenizer)
