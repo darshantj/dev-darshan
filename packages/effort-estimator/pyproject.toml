@@ -4,12 +4,19 @@ version = "0.1.0"
 description = "A small transformer, built from scratch, that estimates the effort size of a software task."
 readme = "README.md"
 requires-python = ">=3.12"
-dependencies = []
+dependencies = [
+    "numpy>=2.5",
+    "pandas>=3.1.2",
+    "pyarrow>=26.0.1",
+]
 
 # Installed by `uv sync` and `uv run`, never shipped. Like devDependencies.
 [dependency-groups]
 dev = ["pytest>=8", "ruff>=0.8"]
 gpu = ["torch"]                       # only installed when you ask for it
+notebook = [
+    "ipykernel>=7.4.0",
+]
 
 [build-system]
 requires = ["hatchling"]
@@ -30,8 +37,14 @@ environments = ["sys_platform == 'linux'"]   # ROCm wheels only exist for Linux
 
 [tool.uv.sources]
 torch = { index = "pytorch-rocm" }
+numpy = { index = "pypi" }          # the PyTorch index mirrors numpy; take it from PyPI
 
 [[tool.uv.index]]
 name = "pytorch-rocm"
 url = "https://download.pytorch.org/whl/rocm10.0"   # from the selector
 explicit = false                      # also serves torch's ROCm runtime (`rocm`, `rocm-sdk-*`); PyPI only has a placeholder `rocm`
+
+[[tool.uv.index]]
+name = "pypi"
+url = "https://pypi.org/simple"
+explicit = true                       # only for packages pinned to it in [tool.uv.sources]
